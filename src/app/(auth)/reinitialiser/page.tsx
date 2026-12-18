@@ -12,7 +12,7 @@ export default async function Reinitialiser() {
     <>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Nouveau mot de passe</h1>
-        <p className="text-sm text-muted-foreground">Choisissez un mot de passe d'au moins 8 caractères.</p>
+        <p className="text-sm text-muted-foreground">Choisissez un mot de passe d&apos;au moins 8 caractères.</p>
       </div>
       <FormulaireNouveauMdp />
     </>

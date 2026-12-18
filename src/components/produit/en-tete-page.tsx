@@ -5,13 +5,21 @@ import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-type Icone = LucideIcon | React.ComponentType<React.SVGProps<SVGSVGElement>>
+// Composant d'icône (pages client) ou élément déjà rendu (pages serveur : `icone={<GemIcon />}`)
+type Icone = LucideIcon | React.ComponentType<React.SVGProps<SVGSVGElement>> | React.ReactElement
+
+function RenduIcone({ icone: I }: { icone?: Icone }) {
+  if (!I) return null
+  if (React.isValidElement(I)) return I
+  const C = I as React.ComponentType
+  return <C />
+}
 
 /**
  * Barre compacte façon Shopify (spec §7.1) : le grand titre défile avec la page ; une fois passé,
  * une barre de 52 px (icône + titre en petit, trait dessous) apparaît collée en haut du panneau.
  */
-export function BarreCompacte({ cible, titre, icone: Icone, actions }: { cible: React.RefObject<HTMLElement | null>; titre: string; icone?: Icone; actions?: React.ReactNode }) {
+export function BarreCompacte({ cible, titre, icone, actions }: { cible: React.RefObject<HTMLElement | null>; titre: string; icone?: Icone; actions?: React.ReactNode }) {
   const [visible, setVisible] = React.useState(false)
   React.useEffect(() => {
     const el = cible.current
@@ -27,7 +35,7 @@ export function BarreCompacte({ cible, titre, icone: Icone, actions }: { cible: 
   return (
     <div className="barre-compacte-ancre" aria-hidden={!visible}>
       <div className="barre-compacte" data-visible={visible}>
-        {Icone && <Icone />}
+        <RenduIcone icone={icone} />
         <span className="truncate">{titre}</span>
         {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
       </div>

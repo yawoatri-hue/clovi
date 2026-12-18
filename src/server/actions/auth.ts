@@ -1,28 +1,15 @@
 "use server"
 
 import { empreinte } from "@/server/jetons"
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 
 import { PAYS } from "@/lib/constantes"
 import { clientAdmin, clientServeur } from "@/server/supabase"
 
-export type EtatFormulaire = { erreurs?: Record<string, string>; message?: string; ok?: boolean; valeurs?: Record<string, string> }
-
-const OBL = "Obligatoire."
-const MDP = "8 caractères minimum."
-
-async function origine() {
-  const h = await headers()
-  const hote = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000"
-  const proto = h.get("x-forwarded-proto") ?? (hote.startsWith("localhost") || hote.startsWith("127.") ? "http" : "https")
-  return `${proto}://${hote}`
-}
-
-function lire(fd: FormData, ...cles: string[]) {
-  return Object.fromEntries(cles.map((c) => [c, String(fd.get(c) ?? "").trim()]))
-}
+export type { EtatFormulaire } from "@/server/actions/types"
+import type { EtatFormulaire } from "@/server/actions/types"
+import { lire, MDP, OBL, origine } from "@/server/outils"
 
 function suiteSure(suite: string | null | undefined) {
   return suite && suite.startsWith("/") && !suite.startsWith("//") ? suite : "/"
@@ -60,7 +47,7 @@ export async function creerCompteEcole(_: EtatFormulaire, fd: FormData): Promise
   const r = schema.safeParse(v)
   if (!r.success) {
     const erreurs: Record<string, string> = {}
-    for (const i of r.error.issues) erreurs[String(i.path[0])] ??= v[String(i.path[0])] ? i.message : OBL
+    for (const i of r.error.issues) erreurs[String(i.path[0])] ??= (v as Record<string, string>)[String(i.path[0])] ? i.message : OBL
     return { erreurs, valeurs }
   }
   if (!session.user) {

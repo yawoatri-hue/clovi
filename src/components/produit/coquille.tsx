@@ -119,20 +119,24 @@ type Props = {
 }
 
 const CLE_REDUIT = "clovi-menu-reduit"
+const EVT_REDUIT = "clovi-menu-reduit"
+function abonnerReduit(rappel: () => void) {
+  window.addEventListener(EVT_REDUIT, rappel)
+  window.addEventListener("storage", rappel)
+  return () => {
+    window.removeEventListener(EVT_REDUIT, rappel)
+    window.removeEventListener("storage", rappel)
+  }
+}
 
 export function Coquille({ variante = "ecole", base, menu, parametres, personne, plusieursEcoles, notifications = [], bandeau, children }: Props) {
   const chemin = usePathname()
   const router = useRouter()
-  const [reduit, setReduit] = React.useState(false)
+  const reduit = React.useSyncExternalStore(abonnerReduit, () => localStorage.getItem(CLE_REDUIT) === "1", () => false)
   const [recherche, setRecherche] = React.useState(false)
-  React.useEffect(() => {
-    setReduit(localStorage.getItem(CLE_REDUIT) === "1")
-  }, [])
   const basculer = () => {
-    setReduit((r) => {
-      localStorage.setItem(CLE_REDUIT, r ? "0" : "1")
-      return !r
-    })
+    localStorage.setItem(CLE_REDUIT, reduit ? "0" : "1")
+    window.dispatchEvent(new Event(EVT_REDUIT))
   }
   React.useEffect(() => {
     const touche = (e: KeyboardEvent) => {

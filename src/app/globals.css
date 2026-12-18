@@ -237,3 +237,6 @@
 /* Fenêtres qui s'allongent en douceur */
 .fenetre-fluide { transition: height .2s ease; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .barre-compacte, .fenetre-fluide { transition: none; } }
+
+/* Choix sélectionné dans un groupe de boutons (jours d'envoi, accès par module) : contour indigo sur fond indigo très clair, comme les cartes de choix */
+[data-slot="toggle-group-item"][data-variant="outline"][aria-pressed="true"] { background: color-mix(in oklch, var(--primary) 6%, var(--background)); border-color: var(--primary); color: var(--primary); }

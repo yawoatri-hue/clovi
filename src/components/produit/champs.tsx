@@ -106,7 +106,11 @@ export function ChampDate({
   const id = React.useId()
   const [texte, setTexte] = React.useState(valeur ? fmtDate(valeur) : "")
   const [ouvert, setOuvert] = React.useState(false)
-  React.useEffect(() => setTexte(valeur ? fmtDate(valeur) : ""), [valeur])
+  const [valeurPrec, setValeurPrec] = React.useState(valeur)
+  if (valeur !== valeurPrec) {
+    setValeurPrec(valeur)
+    if ((lireDate(texte) ?? null) !== (valeur ?? null)) setTexte(valeur ? fmtDate(valeur) : "")
+  }
   const iso = lireDate(texte)
   const choisie = iso ? new Date(`${iso}T12:00:00`) : undefined
   const changer = (t: string) => {

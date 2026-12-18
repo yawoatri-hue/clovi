@@ -21,7 +21,7 @@ begin
   if base = '' then base := 'ecole'; end if;
   base := left(base, 40);
   s := base;
-  while exists (select 1 from ecoles where slug = s) or s in ('admin', 'p', 'r', 'api', 'connexion', 'inscription', 'invitation', 'dev', 'mot-de-passe-oublie', 'reinitialiser') loop
+  while exists (select 1 from ecoles where slug = s) or s in ('admin', 'p', 'r', 'api', 'auth', 'ecoles', 'connexion', 'inscription', 'invitation', 'dev', 'mot-de-passe-oublie', 'reinitialiser', 'aide', 'marque', '_next') loop
     n := n + 1; s := base || '-' || n;
   end loop;
   return s;
@@ -266,7 +266,7 @@ begin
   v_annee := coalesce(v_annee, extract(year from now())::int);
   select coalesce(max(dernier_utilise), 0) into v_dernier from compteurs where ecole_id = p_ecole and type = 'recu' and annee = v_annee;
   if p_prochain <= coalesce(v_dernier, 0) then
-    raise exception 'Le dernier reçu porte le n° %. Choisissez % ou plus.', v_dernier, v_dernier + 1 using errcode = 'P0001', hint = 'numero_recu';
+    raise exception 'Le dernier reçu porte le n° % : choisissez % ou plus.', v_dernier, v_dernier + 1 using errcode = 'P0001', hint = 'numero_recu';
   end if;
   update ecoles set recu_prefixe = upper(p_prefixe) where id = p_ecole;
   insert into compteurs (ecole_id, type, annee, prochain, dernier_utilise) values (p_ecole, 'recu', v_annee, p_prochain, 0)

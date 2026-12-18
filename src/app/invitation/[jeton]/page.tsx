@@ -26,7 +26,7 @@ export default async function Invitation({ params }: { params: Promise<{ jeton: 
           <CardHeader>
             <Logo />
             <CardTitle className="text-xl">Invitation expirée</CardTitle>
-            <CardDescription>Cette invitation n'est plus valable. Demandez-en une nouvelle à l'administrateur de l'école.</CardDescription>
+            <CardDescription>Cette invitation n&apos;est plus valable. Demandez-en une nouvelle à l&apos;administrateur de l&apos;école.</CardDescription>
           </CardHeader>
         ) : (
           <>

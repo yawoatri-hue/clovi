@@ -195,3 +195,12 @@ export function lireMontant(saisie: string): number | null {
 export function estMultipleDe5(n: number): boolean {
   return Number.isInteger(n) && n % 5 === 0
 }
+
+/** Numéro sans indicatif, pour le remettre dans un champ : « +22890123456 » → « 90 12 34 56 ». */
+export function telephoneNational(e164: string | null | undefined): string {
+  if (vide(e164)) return ""
+  const n = parsePhoneNumberFromString(e164 as string)
+  if (!n) return e164 as string
+  const nat = n.nationalNumber.toString()
+  return nat.match(/.{1,2}/g)?.join(" ") ?? nat
+}

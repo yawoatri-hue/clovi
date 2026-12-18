@@ -19,7 +19,7 @@ export function FormulaireOubli({ lienExpire }: { lienExpire: boolean }) {
         <Alert>
           <MailCheckIcon />
           <AlertTitle>Vérifiez votre boîte e-mail</AlertTitle>
-          <AlertDescription>Si un compte existe pour {etat.valeurs?.email}, un lien vient d'être envoyé. Il est valable 1 heure.</AlertDescription>
+          <AlertDescription>Si un compte existe pour {etat.valeurs?.email}, un lien vient d&apos;être envoyé. Il est valable 1 heure.</AlertDescription>
         </Alert>
         <Link href="/connexion" className="text-sm text-primary">
           Retour à la connexion
