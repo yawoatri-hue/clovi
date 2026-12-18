@@ -1,0 +1,239 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-cycle-1: var(--cycle-1);
+    --color-cycle-2: var(--cycle-2);
+    --color-cycle-3: var(--cycle-3);
+    --color-cycle-4: var(--cycle-4);
+    --color-assistance: var(--assistance);
+    --color-assistance-foreground: var(--assistance-foreground);
+    --color-formule-1: var(--formule-1);
+    --color-formule-2: var(--formule-2);
+    --color-formule-3: var(--formule-3);
+    --color-formule-4: var(--formule-4);
+    --color-whatsapp-lien: var(--whatsapp-lien);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: #F8FAFC;
+    --foreground: #0F172A;
+    --card: #FFFFFF;
+    --card-foreground: #0F172A;
+    --popover: #FFFFFF;
+    --popover-foreground: #0F172A;
+    --primary: #4F46E5;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F1F5F9;
+    --secondary-foreground: #0F172A;
+    --muted: #F1F5F9;
+    --muted-foreground: #64748B;
+    --accent: #F1F5F9;
+    --accent-foreground: #0F172A;
+    --destructive: #DC2626;
+    --destructive-foreground: #FFFFFF;
+    --success: #16A34A;
+    --success-foreground: #FFFFFF;
+    --warning: #D97706;
+    --warning-foreground: #FFFFFF;
+    --info: #2563EB;
+    --info-foreground: #FFFFFF;
+    --border: #E2E8F0;
+    --input: #E2E8F0;
+    --ring: #818CF8;
+    --chart-1: #4F46E5;
+    --chart-2: #A5B4FC;
+    --chart-3: #16A34A;
+    --chart-4: #D97706;
+    --chart-5: #DC2626;
+    --radius: 0.625rem;
+    /* Coquille façon Shopify : menu gris clair, panneau blanc */
+    --sidebar: #F1F2F6;
+    --sidebar-foreground: #334155;
+    --sidebar-primary: #4F46E5;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #E4E5EE;
+    --sidebar-accent-foreground: #0F172A;
+    --sidebar-border: #E2E8F0;
+    --sidebar-ring: #818CF8;
+    --sidebar-survol: rgb(15 23 42 / 0.035);
+    --sidebar-actif: #DCDDE8;
+    --sidebar-recherche-bord: #D5D8E2;
+    --sidebar-recherche-bord-survol: #B9BDCB;
+    --sidebar-admin: #120F38;
+    --panneau: #FFFFFF;
+    /* Ajouts Clovi (spec §7.1) */
+    --cycle-1: #F59E0B;
+    --cycle-2: #4F46E5;
+    --cycle-3: #16A34A;
+    --cycle-4: #DB2777;
+    --assistance: #EAB308;
+    --assistance-foreground: #1C1917;
+    --formule-1: #4F46E5;
+    --formule-2: #F47230;
+    --formule-3: #00B894;
+    --formule-4: #F2A600;
+    --card-flat-border: rgb(0 0 0 / 0.08);
+    --whatsapp-lien: #027EB5;
+    --carte-ombre: 0 1px 3px rgb(15 23 42 / 0.06), 0 10px 24px -6px rgb(15 23 42 / 0.14);
+}
+
+.dark {
+    --background: #020617;
+    --foreground: #F8FAFC;
+    --card: #0F172A;
+    --card-foreground: #F8FAFC;
+    --popover: #0F172A;
+    --popover-foreground: #F8FAFC;
+    --primary: #6366F1;
+    --primary-foreground: #FFFFFF;
+    --secondary: #1E293B;
+    --secondary-foreground: #F8FAFC;
+    --muted: #1E293B;
+    --muted-foreground: #94A3B8;
+    --accent: #1E293B;
+    --accent-foreground: #F8FAFC;
+    --destructive: #EF4444;
+    --destructive-foreground: #FFFFFF;
+    --success: #22C55E;
+    --success-foreground: #FFFFFF;
+    --warning: #F59E0B;
+    --warning-foreground: #FFFFFF;
+    --info: #3B82F6;
+    --info-foreground: #FFFFFF;
+    --border: #1E293B;
+    --input: #334155;
+    --ring: #818CF8;
+    --chart-1: #4F46E5;
+    --chart-2: #A5B4FC;
+    --chart-3: #16A34A;
+    --chart-4: #D97706;
+    --chart-5: #DC2626;
+    --sidebar: #0F172A;
+    --sidebar-foreground: #CBD5E1;
+    --sidebar-primary: #6366F1;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #1E293B;
+    --sidebar-accent-foreground: #F8FAFC;
+    --sidebar-border: #1E293B;
+    --sidebar-ring: #818CF8;
+    --sidebar-survol: rgb(255 255 255 / 0.05);
+    --sidebar-actif: rgb(255 255 255 / 0.12);
+    --sidebar-recherche-bord: #334155;
+    --sidebar-recherche-bord-survol: #475569;
+    --sidebar-admin: #08071A;
+    --panneau: #020617;
+    --card-flat-border: rgb(255 255 255 / 0.08);
+    --whatsapp-lien: #53BDEB;
+    --carte-ombre: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+/* ---------- Règles de mise en page Clovi (spec §7.1), écrites une seule fois ici ---------- */
+
+/* Cartes arrondies à 16 px (18/12) */
+[data-slot="card"] { border-radius: 16px; }
+
+/* Panneau de contenu blanc : cartes mises en avant par une ombre légère */
+.panneau { --background: var(--panneau); }
+.panneau [data-slot="card"] { --tw-shadow: var(--carte-ombre); }
+.panneau [data-slot="card"].card-flat { --tw-shadow: 0 0 #0000; border: 1px solid var(--card-flat-border); }
+
+/* Menu latéral compact façon Shopify (école et admin) */
+.coquille [data-sidebar="menu-button"] { height: 1.75rem; font-size: 14px; line-height: 20px; gap: .625rem; }
+.coquille [data-sidebar="menu"] { gap: 2px; }
+.coquille [data-sidebar="menu-badge"] { height: 1.25rem; font-size: 11px; }
+.coquille [data-slot="sidebar-header"], .coquille [data-slot="sidebar-footer"] { padding: .5rem; gap: .375rem; }
+.coquille [data-slot="sidebar-group"] { padding-top: .25rem; padding-bottom: .25rem; }
+.coquille [data-sidebar="menu-button"]:hover:not([data-active]) { background: var(--sidebar-survol); }
+.coquille [data-sidebar="menu-button"][data-active] { background: var(--sidebar-actif); font-weight: 600; color: var(--sidebar-accent-foreground); }
+.coquille .recherche-menu { height: 2rem; background: var(--card); border-color: var(--sidebar-recherche-bord); box-shadow: 0 1px 2px rgb(15 23 42 / 0.08); cursor: pointer; }
+.coquille .recherche-menu:hover { border-color: var(--sidebar-recherche-bord-survol); }
+.coquille .recherche-menu input { font-size: 14px; cursor: pointer; }
+.coquille .recherche-menu [data-slot="kbd"] { font-size: 10px; height: 1.125rem; }
+
+/* Variante administration : menu indigo foncé, logo inversé */
+.coquille.coquille-admin {
+    --sidebar: var(--sidebar-admin);
+    --sidebar-foreground: #E0E7FF;
+    --sidebar-accent: rgb(255 255 255 / 0.12);
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: rgb(255 255 255 / 0.12);
+    --sidebar-survol: rgb(255 255 255 / 0.05);
+    --sidebar-actif: rgb(255 255 255 / 0.16);
+}
+.coquille-admin [data-slot="sidebar"] .text-muted-foreground { color: #A5B4FC; }
+.coquille-admin .recherche-menu { background: rgb(255 255 255 / 0.10); border-color: rgb(255 255 255 / 0.18); box-shadow: none; color: #E0E7FF; }
+.coquille-admin .recherche-menu input::placeholder { color: #A5B4FC; }
+.coquille-admin .recherche-menu [data-slot="kbd"] { background: rgb(255 255 255 / 0.12); color: #C7D2FE; }
+
+/* Barre compacte façon Shopify : apparaît collée en haut du panneau une fois le titre passé */
+.barre-compacte-ancre { position: sticky; top: 0; height: 0; z-index: 30; }
+.barre-compacte { position: absolute; inset-inline: 0; top: 0; height: 52px; display: flex; align-items: center; gap: .5rem; padding: 0 1.5rem; background: var(--background); border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0; font-size: 14px; font-weight: 600; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .15s, transform .15s; }
+.barre-compacte svg { width: 16px; height: 16px; color: var(--muted-foreground); }
+.barre-compacte[data-visible="true"] { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Fenêtres qui s'allongent en douceur */
+.fenetre-fluide { transition: height .2s ease; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .barre-compacte, .fenetre-fluide { transition: none; } }
