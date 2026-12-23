@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-import { MSG_FORMAT, MSG_POIDS, TAILLE_MAX, traiterImage } from "@/server/images/traiter"
-import { retirerImage, stockerImage, urlPublique } from "@/server/images/stocker"
+import { LIMITES, MSG_FORMAT, MSG_POIDS } from "@/lib/constantes"
+import { urlImage } from "@/server/contexte"
+import { traiterImage } from "@/server/images/traiter"
+import { retirerImage, stockerImage } from "@/server/images/stocker"
 import { clientServeur } from "@/server/supabase"
 
 function erreur(message: string, statut = 400) {
@@ -39,11 +41,11 @@ async function enregistrer(c: NonNullable<Awaited<ReturnType<typeof cible>>>, ch
 export async function POST(req: NextRequest) {
   const c = await cible(req)
   if (!c) return erreur("Accès refusé.", 403)
-  if (Number(req.headers.get("content-length") ?? 0) > TAILLE_MAX + 64 * 1024) return erreur(MSG_POIDS, 413)
+  if (Number(req.headers.get("content-length") ?? 0) > LIMITES.imageOctets + 64 * 1024) return erreur(MSG_POIDS, 413)
   const fd = await req.formData().catch(() => null)
   const fichier = fd?.get("fichier")
   if (!(fichier instanceof File)) return erreur(MSG_FORMAT)
-  if (fichier.size > TAILLE_MAX) return erreur(MSG_POIDS, 413)
+  if (fichier.size > LIMITES.imageOctets) return erreur(MSG_POIDS, 413)
 
   const r = await traiterImage(Buffer.from(await fichier.arrayBuffer()), c.quoi)
   if (!r.ok) return erreur(r.erreur)
@@ -59,7 +61,7 @@ export async function POST(req: NextRequest) {
     return erreur("L'envoi a échoué. Réessayez.", 500)
   }
   await retirerImage(avant)
-  return NextResponse.json({ chemin, url: urlPublique(chemin) })
+  return NextResponse.json({ chemin, url: urlImage(chemin) })
 }
 
 export async function DELETE(req: NextRequest) {

@@ -3,14 +3,14 @@
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
-import { paysDe } from "@/lib/constantes"
+import { LIMITES, paysDe } from "@/lib/constantes"
 import { lireDate, lireHeure, lireTelephone } from "@/lib/format"
 import { MODULES, type Niveau } from "@/secteur-ecole/modules"
 import type { EtatFormulaire } from "@/server/actions/types"
 import { ecoleCourante, utilisateur } from "@/server/contexte"
 import { emailInvitation, envoyerEmail } from "@/server/email"
 import { empreinte, nouveauJeton } from "@/server/jetons"
-import { lire, MDP, OBL, origine } from "@/server/outils"
+import { lire, MDP, MDP_REFUSE, OBL, origine } from "@/server/outils"
 
 type ErreurBase = { message: string; code?: string; hint?: string } | null
 
@@ -51,7 +51,7 @@ export async function enregistrerProfil(_: EtatFormulaire, fd: FormData): Promis
   else if (!z.email().safeParse(v.email).success) erreurs.email = "E-mail invalide."
   if (v.nouveauMotDePasse || v.motDePasseActuel) {
     if (!v.motDePasseActuel) erreurs.motDePasseActuel = OBL
-    if (v.nouveauMotDePasse.length < 8) erreurs.nouveauMotDePasse = v.nouveauMotDePasse ? MDP : OBL
+    if (v.nouveauMotDePasse.length < LIMITES.motDePasseMin) erreurs.nouveauMotDePasse = v.nouveauMotDePasse ? MDP : OBL
   }
   if (Object.keys(erreurs).length) return { erreurs }
 
@@ -59,7 +59,7 @@ export async function enregistrerProfil(_: EtatFormulaire, fd: FormData): Promis
     const { error } = await supabase.auth.signInWithPassword({ email: user.email!, password: v.motDePasseActuel })
     if (error) return { erreurs: { motDePasseActuel: "Mot de passe incorrect." } }
     const maj = await supabase.auth.updateUser({ password: v.nouveauMotDePasse })
-    if (maj.error) return { erreurs: { nouveauMotDePasse: "Mot de passe trop simple ou déjà divulgué. Choisissez-en un autre." } }
+    if (maj.error) return { erreurs: { nouveauMotDePasse: MDP_REFUSE } }
   }
 
   const { error } = await supabase.from("profils").update({ prenom: v.prenom, nom: v.nom, telephone: tel }).eq("id", user.id)
@@ -76,7 +76,7 @@ export async function enregistrerProfil(_: EtatFormulaire, fd: FormData): Promis
 }
 
 // ================================================================== 2.2 École
-const identifiantSchema = z.array(z.object({ nom: z.string().trim().max(40), numero: z.string().trim().max(60) })).max(6)
+const identifiantSchema = z.array(z.object({ nom: z.string().trim().max(LIMITES.identifiantNom), numero: z.string().trim().max(LIMITES.identifiantNumero) })).max(LIMITES.identifiantsLegaux)
 
 export async function enregistrerEcole(_: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
   const v = lire(fd, "ecole", "nom", "pays", "ville", "adresse", "contactCivilite", "contactNom", "contactFonction", "contactTelephone", "identifiants")
@@ -248,7 +248,7 @@ export async function modifierRappel(slug: string, rappelId: string, patch: { mo
     maj.jours = patch.moment === "jour_meme" ? null : (patch.jours ?? r.jours ?? 3)
   } else if (patch.jours !== undefined) {
     if (r.moment === "jour_meme") return { message: "Pas de jours le jour même." }
-    if (!Number.isInteger(patch.jours) || patch.jours! < 1 || patch.jours! > 60) return { erreurs: { jours: "Entre 1 et 60 jours." } }
+    if (!Number.isInteger(patch.jours) || patch.jours! < LIMITES.joursRappelMin || patch.jours! > LIMITES.joursRappelMax) return { erreurs: { jours: "Entre 1 et 60 jours." } }
     maj.jours = patch.jours
   }
   if (patch.heure !== undefined) {

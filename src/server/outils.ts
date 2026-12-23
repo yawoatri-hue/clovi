@@ -3,6 +3,12 @@ import { headers } from "next/headers"
 
 export const OBL = "Obligatoire."
 export const MDP = "8 caractères minimum."
+export const MDP_REFUSE = "Mot de passe trop simple ou déjà divulgué. Choisissez-en un autre."
+
+/** Adresse de retour après connexion : seulement une page de l'appli, jamais un autre site. */
+export function suiteSure(suite: string | null | undefined) {
+  return suite && suite.startsWith("/") && !suite.startsWith("//") ? suite : "/"
+}
 
 /** Adresse de l'appli vue par le navigateur (liens des e-mails). */
 export async function origine() {

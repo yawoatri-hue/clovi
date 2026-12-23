@@ -15,7 +15,8 @@ import { AideChamp } from "@/components/produit/aide-champ"
 import { ChampDate } from "@/components/produit/champs"
 import { EnTetePage, Page } from "@/components/produit/en-tete-page"
 import { PastilleRappel } from "@/components/produit/pastille-rappel"
-import { CartesChoix, Interrupteur, Section } from "@/components/produit/parametres"
+import { CartesChoix, Interrupteur, Section, appliquer } from "@/components/produit/parametres"
+import { LIMITES } from "@/lib/constantes"
 import { date as fmtDate, lireHeure } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { JOURS_SEMAINE, MOMENTS, libelleRappel, libellesEnDouble, nomRappel, type Moment, type ReglageRappel } from "@/secteur-ecole/rappels"
@@ -24,18 +25,6 @@ import type { EtatFormulaire } from "@/server/actions/types"
 
 type Rappel = ReglageRappel & { id: string }
 type Reglages = { mode: "manuel" | "automatique"; consentement: boolean; reessayer: boolean; prevenir: boolean; jours: number[] }
-
-/** Applique un réglage tout de suite ; en cas d'échec, remet l'ancienne valeur et l'explique. */
-function useImmediat() {
-  return React.useCallback(async (appel: () => Promise<EtatFormulaire>, annuler: () => void) => {
-    const r = await appel()
-    if (!r.ok) {
-      annuler()
-      toast.add({ title: r.message ?? Object.values(r.erreurs ?? {})[0] ?? "L'enregistrement a échoué. Réessayez.", type: "error" })
-    }
-    return r
-  }, [])
-}
 
 export function PageRelances({ slug, reglages, rappels, pause }: { slug: string; reglages: Reglages; rappels: Rappel[]; pause: { du: string; au: string } | null }) {
   return (
@@ -53,7 +42,6 @@ export function PageRelances({ slug, reglages, rappels, pause }: { slug: string;
 
 // ------------------------------------------------------------------ Mode d'envoi
 function ModeEnvoi({ slug, initial }: { slug: string; initial: Reglages }) {
-  const appliquer = useImmediat()
   const [r, setR] = React.useState(initial)
   const [erreur, setErreur] = React.useState<string | null>(null)
   const changer = async <K extends keyof Reglages>(cle: K, v: Reglages[K], serveur: Parameters<typeof reglerEcole>[1]) => {
@@ -108,7 +96,6 @@ function ModeEnvoi({ slug, initial }: { slug: string; initial: Reglages }) {
 const COLONNES = "grid grid-cols-[minmax(0,1fr)_164px_104px_112px_36px] items-center gap-2.5"
 
 function TableRappels({ slug, initial }: { slug: string; initial: Rappel[] }) {
-  const appliquer = useImmediat()
   const [rappels, setRappels] = React.useState(initial)
   const [initialPrec, setInitialPrec] = React.useState(initial)
   if (initial !== initialPrec) {
@@ -190,8 +177,8 @@ function LigneRappel({ slug, r, maj }: { slug: string; r: Rappel; maj: (id: stri
       <InputGroup data-disabled={!r.actif || jourMeme ? true : undefined}>
         <InputGroupInput
           type="number"
-          min={1}
-          max={60}
+          min={LIMITES.joursRappelMin}
+          max={LIMITES.joursRappelMax}
           inputMode="numeric"
           aria-label={`Nombre de jours du ${nom}`}
           className="tabular-nums"
@@ -200,7 +187,7 @@ function LigneRappel({ slug, r, maj }: { slug: string; r: Rappel; maj: (id: stri
           placeholder={jourMeme ? "-" : ""}
           onChange={(e) => setJours(e.currentTarget.value)}
           onBlur={() => {
-            const n = Math.min(60, Math.max(1, parseInt(jours) || 1))
+            const n = Math.min(LIMITES.joursRappelMax, Math.max(LIMITES.joursRappelMin, parseInt(jours) || 1))
             setJours(String(n))
             if (n !== r.jours) maj(r.id, { jours: n }, { jours: n })
           }}
@@ -245,7 +232,6 @@ function LigneRappel({ slug, r, maj }: { slug: string; r: Rappel; maj: (id: stri
 
 // ------------------------------------------------------------------ Jours d'envoi
 function JoursEnvoi({ slug, initial }: { slug: string; initial: number[] }) {
-  const appliquer = useImmediat()
   const [jours, setJours] = React.useState(initial.map(String))
   return (
     <Section titre="Jours d'envoi" description="Les rappels qui tombent un autre jour partent le jour d'envoi suivant.">
@@ -273,7 +259,6 @@ function JoursEnvoi({ slug, initial }: { slug: string; initial: number[] }) {
 
 // ------------------------------------------------------------------ Pause des vacances
 function Pause({ slug, initial }: { slug: string; initial: { du: string; au: string } | null }) {
-  const appliquer = useImmediat()
   const [active, setActive] = React.useState(!!initial)
   const [du, setDu] = React.useState<string | null>(initial?.du ?? null)
   const [au, setAu] = React.useState<string | null>(initial?.au ?? null)

@@ -39,12 +39,6 @@ export function familleMoment(m: Moment): string {
   return MOMENTS.find((x) => x.valeur === m)?.famille ?? ""
 }
 
-/** Décalage en jours par rapport à l'échéance (J-7 → -7). */
-export function decalage(r: Pick<ReglageRappel, "moment" | "jours">): number {
-  if (r.moment === "jour_meme") return 0
-  return r.moment === "avant" ? -(r.jours ?? 0) : r.jours ?? 0
-}
-
 /** Libellés en double parmi les rappels actifs (avertissement non bloquant, spec §4). */
 export function libellesEnDouble(rappels: ReglageRappel[]): string[] {
   const vus = new Map<string, number>()

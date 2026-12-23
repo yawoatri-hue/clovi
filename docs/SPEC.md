@@ -95,7 +95,7 @@ Cette spec est écrite pour l'outil de développement (Claude Code). Elle lui é
 | Notifications support | Bot Telegram (Bot API, `sendMessage`) | Gratuit |
 | Notifications téléphone | Web Push (paquet `web-push`, clés VAPID) + appli installable (manifeste Next.js) | « téléphone si l'appli est installée » |
 | Interface | **shadcn/ui** sur **Base UI**, style **rhea** (champs ramenés en fond blanc à contour fin, §7.1), Tailwind CSS v4, icônes **lucide-react**, police **Geist** et **Geist Mono** | Décidé à l'étape 4 |
-| Formulaires | `react-hook-form` + `zod` avec les composants `Field` de shadcn | Messages d'erreur sous le champ |
+| Formulaires | formulaires natifs React (`useActionState`) + actions serveur + `zod`, avec les composants `Field` de shadcn | Messages d'erreur sous le champ |
 | Tableaux | TanStack Table (modèle « data table » de shadcn) | Tri, sélection, pagination |
 | Graphiques | composant `Chart` de shadcn (Recharts) | Charte unique |
 | Dates | `date-fns` + `@date-fns/tz` | Fuseau de l'école |

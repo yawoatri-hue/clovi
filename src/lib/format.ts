@@ -144,14 +144,14 @@ export function lireDate(saisie: string): string | null {
   return `${a}-${String(mo).padStart(2, "0")}-${String(j).padStart(2, "0")}`
 }
 
+const parDeux = (chiffres: string) => chiffres.match(/.{1,2}/g)?.join(" ") ?? chiffres
+
 /** Téléphone : « +228 90 45 67 12 » (indicatif + groupes de 2). */
 export function telephone(e164: string | null | undefined): string {
   if (vide(e164)) return VIDE
   const n = parsePhoneNumberFromString(e164 as string)
   if (!n) return e164 as string
-  const nat = n.nationalNumber.toString()
-  const groupes = nat.match(/.{1,2}/g)?.join(" ") ?? nat
-  return `+${n.countryCallingCode} ${groupes}`
+  return `+${n.countryCallingCode} ${parDeux(n.nationalNumber)}`
 }
 
 export type ResultatTelephone = { ok: true; e164: string } | { ok: false; erreur: "Numéro incomplet." | "Numéro invalide." }
@@ -163,8 +163,7 @@ export function lireTelephone(saisie: string, pays: string): ResultatTelephone {
   const n = parsePhoneNumberFromString(brut.startsWith("00") ? `+${brut.slice(2)}` : brut, pays as CountryCode)
   if (!n) return { ok: false, erreur: /^\+?\d+$/.test(brut) ? "Numéro incomplet." : "Numéro invalide." }
   if (n.isValid()) return { ok: true, e164: n.number }
-  const attendu = n.country === pays || !n.country ? 8 : 8
-  return { ok: false, erreur: n.nationalNumber.length < attendu ? "Numéro incomplet." : "Numéro invalide." }
+  return { ok: false, erreur: n.nationalNumber.length < 8 ? "Numéro incomplet." : "Numéro invalide." }
 }
 
 /** Numéro de document : « REC-2026-0142 » (4 chiffres au moins). */
@@ -201,6 +200,5 @@ export function telephoneNational(e164: string | null | undefined): string {
   if (vide(e164)) return ""
   const n = parsePhoneNumberFromString(e164 as string)
   if (!n) return e164 as string
-  const nat = n.nationalNumber.toString()
-  return nat.match(/.{1,2}/g)?.join(" ") ?? nat
+  return parDeux(n.nationalNumber)
 }

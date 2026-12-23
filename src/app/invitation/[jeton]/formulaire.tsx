@@ -2,11 +2,11 @@
 
 import * as React from "react"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FieldGroup } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { ChampTexte } from "@/components/produit/champs"
+import { ErreurFormulaire } from "@/components/produit/erreur-formulaire"
 import { accepterInvitation, type EtatFormulaire } from "@/server/actions/auth"
 
 export function FormulaireInvitation({ jeton, email, compteExiste }: { jeton: string; email: string; compteExiste: boolean }) {
@@ -15,11 +15,7 @@ export function FormulaireInvitation({ jeton, email, compteExiste }: { jeton: st
     <form action={action} noValidate>
       <input type="hidden" name="jeton" value={jeton} />
       <FieldGroup>
-        {etat.message && (
-          <Alert variant="destructive">
-            <AlertDescription>{etat.message}</AlertDescription>
-          </Alert>
-        )}
+        <ErreurFormulaire message={etat.message} />
         {!compteExiste && <ChampTexte label="Nom complet" name="nomComplet" autoComplete="name" placeholder="ex. Yao Mensah" defaultValue={etat.valeurs?.nomComplet} erreur={etat.erreurs?.nomComplet} />}
         <ChampTexte label="E-mail" value={email} disabled readOnly />
         <ChampTexte

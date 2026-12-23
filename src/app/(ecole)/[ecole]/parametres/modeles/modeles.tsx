@@ -7,10 +7,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { toast } from "@/components/ui/toast"
 import { AideChamp } from "@/components/produit/aide-champ"
 import { EnTetePage, Page } from "@/components/produit/en-tete-page"
 import { BulleWhatsApp, ChoixVersion } from "@/components/produit/messages"
+import { appliquer } from "@/components/produit/parametres"
 import { PastilleRappel } from "@/components/produit/pastille-rappel"
 import { cn } from "@/lib/utils"
 import { rendreMessage, type DonneesMessage } from "@/moteur/messages"
@@ -66,24 +66,16 @@ export function PageModeles({
   const courante = r ? r.version : conf
   const texte = versions.find((v) => v.version === courante) ?? versions[0]
 
-  const choisir = async (v: number) => {
+  const choisir = (v: number) => {
     if (v === courante) return
     if (r) {
       const avant = rappels
       setRappels((rs) => rs.map((x) => (x.id === r.id ? { ...x, version: v } : x)))
-      const res = await modifierRappel(slug, r.id, { version: v })
-      if (!res.ok) {
-        setRappels(avant)
-        toast.add({ title: res.message ?? "L'enregistrement a échoué.", type: "error" })
-      }
+      appliquer(() => modifierRappel(slug, r.id, { version: v }), () => setRappels(avant))
     } else {
       const avant = conf
       setConf(v)
-      const res = await reglerEcole(slug, "version_confirmation", v)
-      if (!res.ok) {
-        setConf(avant)
-        toast.add({ title: res.message ?? "L'enregistrement a échoué.", type: "error" })
-      }
+      appliquer(() => reglerEcole(slug, "version_confirmation", v), () => setConf(avant))
     }
   }
 

@@ -4,16 +4,12 @@ import { empreinte } from "@/server/jetons"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 
-import { PAYS } from "@/lib/constantes"
+import { LIMITES, PAYS } from "@/lib/constantes"
 import { clientAdmin, clientServeur } from "@/server/supabase"
 
 export type { EtatFormulaire } from "@/server/actions/types"
 import type { EtatFormulaire } from "@/server/actions/types"
-import { lire, MDP, OBL, origine } from "@/server/outils"
-
-function suiteSure(suite: string | null | undefined) {
-  return suite && suite.startsWith("/") && !suite.startsWith("//") ? suite : "/"
-}
+import { lire, MDP, MDP_REFUSE, OBL, origine, suiteSure } from "@/server/outils"
 
 // ---------------------------------------------------------------- Connexion [1.2]
 export async function seConnecter(_: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
@@ -35,7 +31,7 @@ const schemaInscription = z.object({
   prenom: z.string().min(1, OBL).max(60),
   nom: z.string().min(1, OBL).max(60),
   email: z.email({ message: "E-mail invalide." }),
-  motDePasse: z.string().min(8, MDP),
+  motDePasse: z.string().min(LIMITES.motDePasseMin, MDP),
 })
 
 export async function creerCompteEcole(_: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
@@ -59,7 +55,7 @@ export async function creerCompteEcole(_: EtatFormulaire, fd: FormData): Promise
     })
     if (error) {
       if (/already|registered|exists/i.test(error.message)) return { erreurs: { email: "Un compte existe déjà avec cet e-mail. Connectez-vous." }, valeurs }
-      if (/password/i.test(error.message)) return { erreurs: { motDePasse: "Mot de passe trop simple ou déjà divulgué. Choisissez-en un autre." }, valeurs }
+      if (/password/i.test(error.message)) return { erreurs: { motDePasse: MDP_REFUSE }, valeurs }
       return { message: "La création du compte a échoué. Réessayez.", valeurs }
     }
   }
@@ -82,13 +78,13 @@ export async function demanderReinitialisation(_: EtatFormulaire, fd: FormData):
 // ---------------------------------------------------------------- Nouveau mot de passe (modèle [1.2])
 export async function changerMotDePasse(_: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
   const v = lire(fd, "motDePasse", "confirmation")
-  if (v.motDePasse.length < 8) return { erreurs: { motDePasse: v.motDePasse ? MDP : OBL } }
+  if (v.motDePasse.length < LIMITES.motDePasseMin) return { erreurs: { motDePasse: v.motDePasse ? MDP : OBL } }
   if (v.confirmation !== v.motDePasse) return { erreurs: { confirmation: "Les deux mots de passe ne correspondent pas." } }
   const supabase = await clientServeur()
   const { data } = await supabase.auth.getUser()
   if (!data.user) return { message: "Le lien a expiré. Demandez un nouveau lien." }
   const { error } = await supabase.auth.updateUser({ password: v.motDePasse })
-  if (error) return { erreurs: { motDePasse: "Mot de passe trop simple ou déjà divulgué. Choisissez-en un autre." } }
+  if (error) return { erreurs: { motDePasse: MDP_REFUSE } }
   redirect("/")
 }
 
@@ -103,7 +99,7 @@ export async function accepterInvitation(_: EtatFormulaire, fd: FormData): Promi
 
   const erreurs: Record<string, string> = {}
   if (!invitation.compte_existe && !v.nomComplet) erreurs.nomComplet = OBL
-  if (v.motDePasse.length < 8) erreurs.motDePasse = v.motDePasse ? MDP : OBL
+  if (v.motDePasse.length < LIMITES.motDePasseMin) erreurs.motDePasse = v.motDePasse ? MDP : OBL
   if (Object.keys(erreurs).length) return { erreurs, valeurs: { nomComplet: v.nomComplet } }
 
   if (!invitation.compte_existe) {
@@ -115,7 +111,7 @@ export async function accepterInvitation(_: EtatFormulaire, fd: FormData): Promi
       user_metadata: { prenom, nom: reste.join(" ") },
     })
     if (error) {
-      if (/password/i.test(error.message)) return { erreurs: { motDePasse: "Mot de passe trop simple ou déjà divulgué. Choisissez-en un autre." }, valeurs: { nomComplet: v.nomComplet } }
+      if (/password/i.test(error.message)) return { erreurs: { motDePasse: MDP_REFUSE }, valeurs: { nomComplet: v.nomComplet } }
       return { message: "La création du compte a échoué. Réessayez.", valeurs: { nomComplet: v.nomComplet } }
     }
   }

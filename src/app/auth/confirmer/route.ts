@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import type { EmailOtpType } from "@supabase/supabase-js"
 
+import { suiteSure } from "@/server/outils"
 import { clientServeur } from "@/server/supabase"
 
 /** Retour des liens envoyés par e-mail (mot de passe oublié, confirmation) : ouvre la session puis va à la suite. */
@@ -9,8 +10,7 @@ export async function GET(request: NextRequest) {
   const code = url.searchParams.get("code")
   const tokenHash = url.searchParams.get("token_hash")
   const type = url.searchParams.get("type") as EmailOtpType | null
-  const suiteBrute = url.searchParams.get("suite") ?? "/"
-  const suite = suiteBrute.startsWith("/") && !suiteBrute.startsWith("//") ? suiteBrute : "/"
+  const suite = suiteSure(url.searchParams.get("suite"))
   const supabase = await clientServeur()
 
   let ok = false

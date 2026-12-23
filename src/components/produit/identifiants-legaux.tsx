@@ -8,9 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useFormulaire } from "@/components/produit/parametres"
+import { LIMITES } from "@/lib/constantes"
 
 export type Identifiant = { nom: string; numero: string }
-const MAX = 6
 
 /** Identifiants légaux en liste libre « nom + numéro » (RCCM, NIF, IFU, NCC, NINEA…), 6 au plus (§2.3). */
 export function IdentifiantsLegaux({ name = "identifiants", initial, description }: { name?: string; initial: Identifiant[]; description: string }) {
@@ -39,8 +39,8 @@ export function IdentifiantsLegaux({ name = "identifiants", initial, description
         {lignes.map((l, i) => (
           <div key={l.k} className="flex flex-col gap-1">
             <div className="grid grid-cols-[180px_1fr_32px] items-center gap-3">
-              <Input aria-label={`Nom de l'identifiant ${i + 1}`} placeholder="ex. RCCM" maxLength={40} value={l.nom} aria-invalid={e[`identifiant.${i}`] && !l.nom ? true : undefined} onChange={(ev) => changer(l.k, "nom", ev.currentTarget.value)} />
-              <Input aria-label={`Numéro de l'identifiant ${i + 1}`} placeholder="ex. TG-LOM 2019 B 01234" maxLength={60} className="tabular-nums" value={l.numero} aria-invalid={e[`identifiant.${i}`] && !l.numero ? true : undefined} onChange={(ev) => changer(l.k, "numero", ev.currentTarget.value)} />
+              <Input aria-label={`Nom de l'identifiant ${i + 1}`} placeholder="ex. RCCM" maxLength={LIMITES.identifiantNom} value={l.nom} aria-invalid={e[`identifiant.${i}`] && !l.nom ? true : undefined} onChange={(ev) => changer(l.k, "nom", ev.currentTarget.value)} />
+              <Input aria-label={`Numéro de l'identifiant ${i + 1}`} placeholder="ex. TG-LOM 2019 B 01234" maxLength={LIMITES.identifiantNumero} className="tabular-nums" value={l.numero} aria-invalid={e[`identifiant.${i}`] && !l.numero ? true : undefined} onChange={(ev) => changer(l.k, "numero", ev.currentTarget.value)} />
               <Button
                 type="button"
                 variant="ghost"
@@ -62,7 +62,7 @@ export function IdentifiantsLegaux({ name = "identifiants", initial, description
             type="button"
             variant="outline"
             size="sm"
-            disabled={lignes.length >= MAX}
+            disabled={lignes.length >= LIMITES.identifiantsLegaux}
             onClick={() => {
               setLignes((ls) => [...ls, { nom: "", numero: "", k: prochaine.current++ }])
               marquer()
