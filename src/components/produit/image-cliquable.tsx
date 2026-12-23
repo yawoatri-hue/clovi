@@ -8,9 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { AideChamp } from "@/components/produit/aide-champ"
+import { LIMITES, MSG_FORMAT, MSG_POIDS, TYPES_IMAGE } from "@/lib/constantes"
 import { cn } from "@/lib/utils"
-
-const ACCEPTES = ["image/png", "image/jpeg", "image/webp"]
 
 /**
  * Photo de profil ou logo : clic sur le rond (ou le carré) pour choisir une image.
@@ -51,8 +50,8 @@ export function ImageCliquable({
 
   async function choisir(f?: File) {
     if (!f) return
-    if (!ACCEPTES.includes(f.type)) return setErreur("Format non accepté : PNG, JPG ou WEBP.")
-    if (f.size > 2 * 1024 * 1024) return setErreur("Image trop lourde : 2 Mo maximum.")
+    if (!TYPES_IMAGE.includes(f.type)) return setErreur(MSG_FORMAT)
+    if (f.size > LIMITES.imageOctets) return setErreur(MSG_POIDS)
     setErreur(null)
     setEnCours(true)
     const fd = new FormData()
@@ -115,7 +114,7 @@ export function ImageCliquable({
         <input
           ref={entree}
           type="file"
-          accept="image/png,image/jpeg,image/webp"
+          accept={TYPES_IMAGE.join(",")}
           className="hidden"
           aria-hidden="true"
           tabIndex={-1}

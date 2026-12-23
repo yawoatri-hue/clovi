@@ -3,12 +3,12 @@
 import * as React from "react"
 import Link from "next/link"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { ChampTexte } from "@/components/produit/champs"
+import { ErreurFormulaire } from "@/components/produit/erreur-formulaire"
 import { PAYS } from "@/lib/constantes"
 import { creerCompteEcole, type EtatFormulaire } from "@/server/actions/auth"
 
@@ -19,11 +19,7 @@ export function FormulaireInscription({ connecte }: { connecte: boolean }) {
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
       <FieldGroup>
-        {etat.message && (
-          <Alert variant="destructive">
-            <AlertDescription>{etat.message}</AlertDescription>
-          </Alert>
-        )}
+        <ErreurFormulaire message={etat.message} />
         <ChampTexte label="Nom de l'école" name="ecole" placeholder="ex. Groupe scolaire Les Étoiles" defaultValue={v.ecole} erreur={e.ecole} />
         <Field data-invalid={e.pays ? true : undefined}>
           <FieldLabel htmlFor="pays">Pays</FieldLabel>

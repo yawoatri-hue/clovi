@@ -59,7 +59,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Logo } from "@/components/produit/logo"
 import { IconeEleve } from "@/components/produit/icones"
-import { clientNavigateur } from "@/lib/supabase/navigateur"
+import { seDeconnecter } from "@/server/actions/auth"
 import { initiales } from "@/lib/format"
 import { VERSION_APPLI } from "@/lib/constantes"
 import { cn } from "@/lib/utils"
@@ -131,7 +131,6 @@ function abonnerReduit(rappel: () => void) {
 
 export function Coquille({ variante = "ecole", base, menu, parametres, personne, plusieursEcoles, notifications = [], bandeau, children }: Props) {
   const chemin = usePathname()
-  const router = useRouter()
   const reduit = React.useSyncExternalStore(abonnerReduit, () => localStorage.getItem(CLE_REDUIT) === "1", () => false)
   const [recherche, setRecherche] = React.useState(false)
   const basculer = () => {
@@ -153,12 +152,6 @@ export function Coquille({ variante = "ecole", base, menu, parametres, personne,
   const mini = reduit || dansParametres
   const largeur = dansParametres ? "17rem" : mini ? "3.25rem" : "13.5rem"
 
-  const seDeconnecter = async () => {
-    await clientNavigateur().auth.signOut()
-    router.replace("/connexion")
-    router.refresh()
-  }
-
   const principal = (
     <MenuPrincipal
       base={base}
@@ -174,7 +167,6 @@ export function Coquille({ variante = "ecole", base, menu, parametres, personne,
       personne={personne}
       plusieursEcoles={plusieursEcoles}
       notifications={notifications}
-      seDeconnecter={seDeconnecter}
     />
   )
 
@@ -247,7 +239,6 @@ function MenuPrincipal({
   personne,
   plusieursEcoles,
   notifications,
-  seDeconnecter,
   base,
 }: {
   menu: EntreeMenu[]
@@ -262,7 +253,6 @@ function MenuPrincipal({
   personne: Props["personne"]
   plusieursEcoles?: boolean
   notifications: Notification[]
-  seDeconnecter: () => void
   base: string
 }) {
   const nonLues = notifications.filter((n) => !n.lue).length
@@ -383,7 +373,7 @@ function MenuPrincipal({
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem variant="destructive" onClick={seDeconnecter}>
+                <DropdownMenuItem variant="destructive" onClick={() => seDeconnecter()}>
                   <LogOutIcon />
                   Se déconnecter
                 </DropdownMenuItem>

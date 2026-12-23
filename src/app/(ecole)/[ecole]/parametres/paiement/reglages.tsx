@@ -23,7 +23,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { AideChamp } from "@/components/produit/aide-champ"
 import { ChampTexte } from "@/components/produit/champs"
 import { EnTetePage, Page } from "@/components/produit/en-tete-page"
-import { FormulaireSection, Interrupteur, Section, useFormulaire } from "@/components/produit/parametres"
+import { FormulaireSection, Interrupteur, Section, appliquer, useFormulaire } from "@/components/produit/parametres"
 import { date as fmtDate, numeroDocument } from "@/lib/format"
 import { delierCompteMarchand, enregistrerNumeroRecu, relierCompteMarchand, reglerEcole } from "@/server/actions/parametres"
 import type { EtatFormulaire } from "@/server/actions/types"
@@ -162,16 +162,12 @@ function CompteMarchand({ slug, fuseau, compte }: { slug: string; fuseau: string
 
 function ModesAcceptes({ slug, initial }: { slug: string; initial: string[] }) {
   const [modes, setModes] = React.useState(initial)
-  const changer = async (mode: string, actif: boolean) => {
+  const changer = (mode: string, actif: boolean) => {
     const avant = modes
     const apres = actif ? [...modes, mode] : modes.filter((m) => m !== mode)
     if (!apres.length) return toast.add({ title: "Gardez au moins un mode de paiement.", type: "error" })
     setModes(apres)
-    const r = await reglerEcole(slug, "modes_acceptes", apres)
-    if (!r.ok) {
-      setModes(avant)
-      toast.add({ title: r.message ?? Object.values(r.erreurs ?? {})[0] ?? "L'enregistrement a échoué.", type: "error" })
-    }
+    appliquer(() => reglerEcole(slug, "modes_acceptes", apres), () => setModes(avant))
   }
   return (
     <Section titre="Modes de paiement acceptés" serre>
@@ -190,13 +186,9 @@ function PageParent({ slug, initial }: { slug: string; initial: boolean }) {
         titre="Payer enfant par enfant"
         description="Le parent peut décocher un enfant ou une échéance. Désactivé : il paie tout le montant dû."
         valeur={v}
-        onChange={async (x) => {
+        onChange={(x) => {
           setV(x)
-          const r = await reglerEcole(slug, "payer_enfant_par_enfant", x)
-          if (!r.ok) {
-            setV(!x)
-            toast.add({ title: r.message ?? "L'enregistrement a échoué.", type: "error" })
-          }
+          appliquer(() => reglerEcole(slug, "payer_enfant_par_enfant", x), () => setV(!x))
         }}
       />
     </Section>

@@ -243,3 +243,13 @@ export function Interrupteur({ titre, description, valeur, onChange, desactive }
     </Field>
   )
 }
+
+/** Applique un réglage tout de suite ; en cas d'échec, remet l'ancienne valeur et l'explique. */
+export async function appliquer(appel: () => Promise<EtatFormulaire>, annuler: () => void) {
+  const r = await appel()
+  if (!r.ok) {
+    annuler()
+    toast.add({ title: r.message ?? Object.values(r.erreurs ?? {})[0] ?? "L'enregistrement a échoué. Réessayez.", type: "error" })
+  }
+  return r
+}

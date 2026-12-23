@@ -12,7 +12,3 @@ export async function stockerImage(chemin: string, webp: Buffer) {
 export async function retirerImage(chemin: string | null | undefined) {
   if (chemin) await clientAdmin().storage.from(ESPACE).remove([chemin])
 }
-
-export function urlPublique(chemin: string) {
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${ESPACE}/${chemin}`
-}

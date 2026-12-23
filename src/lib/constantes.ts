@@ -3,6 +3,11 @@
 /** Valeur vide affichée partout : tiret court, en gris (spec principe 11). */
 export const VIDE = "-"
 
+/** Images acceptées (photo, logo) : mêmes règles et mêmes messages dans le navigateur et sur le serveur. */
+export const TYPES_IMAGE: readonly string[] = ["image/png", "image/jpeg", "image/webp"]
+export const MSG_FORMAT = "Format non accepté : PNG, JPG ou WEBP."
+export const MSG_POIDS = "Image trop lourde : 2 Mo maximum."
+
 export const LIMITES = {
   rappels: 5,
   joursRappelMin: 1,

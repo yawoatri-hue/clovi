@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toast"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
@@ -18,13 +17,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" suppressHydrationWarning className={cn("antialiased", geist.variable, geistMono.variable, "font-sans")}>
+    <html lang="fr" className={cn("antialiased", geist.variable, geistMono.variable, "font-sans")}>
       <body>
-        <ThemeProvider defaultTheme="light" enableSystem={false}>
           <TooltipProvider>
             <Toaster>{children}</Toaster>
           </TooltipProvider>
-        </ThemeProvider>
       </body>
     </html>
   )
